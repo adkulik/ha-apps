@@ -1,0 +1,95 @@
+name: Update mitmproxy
+
+# Checks once a day whether mitmproxy has published a newer release image
+# and, if so, bumps the app to it. Home Assistant then offers the new
+# version as a normal app update.
+
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-mitmproxy
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the latest published version
+        id: versions
+        run: |
+          set -euo pipefail
+          latest=$(curl -fsSL https://pypi.org/pypi/mitmproxy/json | jq -r '.info.version')
+          current=$(sed -n 's/^version: "\(.*\)"$/\1/p' mitmproxy/config.yaml)
+          # The app version is the upstream version, optionally followed by
+          # a fourth number for a wrapper-only release on the same image.
+          if ! [[ "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$current" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "Unexpected version string (latest='$latest', current='$current')" >&2
+            exit 1
+          fi
+          base=$(cut -d. -f1-3 <<< "$current")
+          newest=$(printf '%s\n%s\n' "$base" "$latest" | sort -V | tail -n1)
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          if [[ "$latest" != "$base" && "$newest" == "$latest" ]]; then
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check that the container image is published
+        id: image
+        if: steps.versions.outputs.update == 'true'
+        run: |
+          if docker manifest inspect "docker.io/mitmproxy/mitmproxy:${{ steps.versions.outputs.latest }}" > /dev/null; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Image for ${{ steps.versions.outputs.latest }} is not on Docker Hub yet; will retry on the next run."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Bump the app version
+        if: steps.image.outputs.ready == 'true'
+        env:
+          CURRENT: ${{ steps.versions.outputs.current }}
+          BASE: ${{ steps.versions.outputs.base }}
+          LATEST: ${{ steps.versions.outputs.latest }}
+        run: |
+          set -euo pipefail
+          sed -i "s|mitmproxy/mitmproxy:${BASE}|mitmproxy/mitmproxy:${LATEST}|" mitmproxy/build.yaml
+          sed -i "s|^version: \"${CURRENT}\"\$|version: \"${LATEST}\"|" mitmproxy/config.yaml
+          # An "## Unreleased" section at the top holds wrapper changes made
+          # since the last release; it becomes part of this version's entry.
+          rest=$(tail -n +3 mitmproxy/CHANGELOG.md)
+          unreleased=""
+          if [[ "$(sed -n '3p' mitmproxy/CHANGELOG.md)" == "## Unreleased" ]]; then
+            unreleased=$(awk 'NR>3 && /^## /{exit} NR>4{print}' mitmproxy/CHANGELOG.md)
+            rest=$(awk 'NR>3 && /^## /{found=1} found{print}' mitmproxy/CHANGELOG.md)
+          fi
+          {
+            echo "# Changelog"
+            echo
+            echo "## ${LATEST}"
+            echo
+            echo "- Update to \`mitmproxy/mitmproxy:${LATEST}\`."
+            echo "- Upstream changes: https://github.com/mitmproxy/mitmproxy/blob/main/CHANGELOG.md"
+            if [[ -n "$unreleased" ]]; then
+              printf '%s\n' "$unreleased" | sed -e '/./,$!d'
+            fi
+            echo
+            printf '%s\n' "$rest"
+          } > CHANGELOG.tmp
+          mv CHANGELOG.tmp mitmproxy/CHANGELOG.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mitmproxy/build.yaml mitmproxy/config.yaml mitmproxy/CHANGELOG.md
+          git commit -m "Update mitmproxy app to ${LATEST}"
+          git push

@@ -1,0 +1,35 @@
+configuration:
+  web_password:
+    name: Web password
+    description: Password for the mitmweb web interface (port 8081), at least 8 characters. Required, because the interface shows all captured traffic. An argon2 hash (starting with $argon2) also works.
+  proxy_auth:
+    name: Proxy login
+    description: 'Optional "username:password" the device must send to use the proxy (iPhone: Wi-Fi → Configure Proxy → Manual → Authentication). Leave empty to allow any device on the LAN.'
+  wireguard:
+    name: WireGuard mode
+    description: Also accept devices through the WireGuard app (UDP 51820). The client config is written to /share/mitmproxy/wireguard-client.conf and shown as a QR code in the app log.
+  ignore_hosts:
+    name: Pass-through hosts
+    description: Regular expressions of hosts that are passed through without decryption, e.g. apps with certificate pinning (banking, Apple services) - example ^(.+\.)?apple\.com:443$
+  flow_log:
+    name: Readable flow log
+    description: Write every request and response as one JSON line to /share/mitmproxy/flows/<date>/<hour>.jsonl, so captures can be read without mitmproxy.
+  flow_log_body_kb:
+    name: Body size in the flow log (KB)
+    description: How much of each request and response body is kept in the flow log. 0 = sizes only, no bodies.
+  redact_secrets:
+    name: Mask secrets in the flow log
+    description: Replace Authorization, Cookie, Set-Cookie and similar header values in the flow log. The web interface always shows them in full.
+  save_mitm_files:
+    name: Save .mitm files
+    description: Also save the full capture in mitmproxy's own format to /share/mitmproxy/mitm/<date>.mitm (can be opened in mitmproxy later).
+  retention_days:
+    name: Keep captures (days)
+    description: Flow logs and .mitm files older than this are deleted.
+  anticache:
+    name: Disable caching
+    description: Strip headers that let the server answer "304 Not Modified", so bodies are always captured.
+network:
+  8080/tcp: HTTP(S) proxy - set this as the Wi-Fi proxy on the device.
+  8081/tcp: mitmweb web interface.
+  51820/udp: WireGuard mode. Leave empty if you do not use it.
