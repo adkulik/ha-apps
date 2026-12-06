@@ -162,9 +162,8 @@ def main() -> None:
         args += ["--set", f"save_stream_file=+{SHARE_DIR / 'mitm'}/%Y-%m-%d.mitm"]
 
     log(
-        f"Proxy on port {PROXY_PORT}, web interface on port {WEB_PORT}"
-        + (f", WireGuard on {WIREGUARD_PORT}/udp" if opts.get("wireguard", True) else "")
-        + "."
+        "Starting mitmweb. Host ports are set in the app's Network section "
+        "(defaults: proxy 8888, web interface 8889, WireGuard 51820/udp)."
     )
     os.execvp(args[0], args)
 

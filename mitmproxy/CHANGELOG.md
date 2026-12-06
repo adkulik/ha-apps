@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.3.1.1
+
+- Default host ports are now 8888 (proxy) and 8889 (web interface), because 8080 is often used by other apps. Existing installs keep their port settings.
+- The startup message names the host ports instead of the container ports.
+
 ## 12.3.1
 
 - First release: Home Assistant app for `mitmproxy/mitmproxy:12.3.1` (mitmweb).

@@ -17,7 +17,7 @@ all functionality comes from mitmproxy itself. On top of it the app adds:
 
 1. Set a **Web password** (at least 8 characters) in the Configuration tab and
    start the app.
-2. Open `http://<home-assistant-ip>:8081` and log in with the password.
+2. Open `http://<home-assistant-ip>:8889` and log in with the password.
 
 ## Connecting an iPhone
 
@@ -27,7 +27,7 @@ certificate installed and trusted once.
 ### Option A: Wi-Fi proxy (only at home)
 
 1. **Settings → Wi-Fi → (i) next to your network → Configure Proxy → Manual**
-   - Server: your Home Assistant IP, Port: `8080`
+   - Server: your Home Assistant IP, Port: `8888`
    - Authentication: only if you set **Proxy login**.
 2. Turn the proxy off again the same way when you are done.
 
@@ -57,7 +57,7 @@ this once. If you uninstall the app, also remove the profile from the phone.
 
 ## Reading captures
 
-- **Web interface** (port 8081): live view, filters, request details.
+- **Web interface** (port 8889): live view, filters, request details.
 - **Flow log**: `/share/mitmproxy/flows/<YYYY-MM-DD>/<HH>.jsonl`, one JSON
   object per request with method, URL, headers, status and bodies (text
   bodies as text, binary ones as base64, cut at *Body size in the flow log*).
@@ -84,7 +84,11 @@ mitmproxy cannot show the content of these connections.
 - The web interface and the files in `/share/mitmproxy` contain everything the
   device sent, including logins. Keep the web password private and turn the
   proxy off on the device when you are not capturing.
-- Do not expose ports 8080 and 8081 to the internet.
+- Do not expose the proxy and web ports to the internet.
+
+The default host ports are 8888 (proxy) and 8889 (web interface), because
+8080 is often taken by other apps. You can change them in the **Network**
+section of the app.
 
 ## Support
 

@@ -1,7 +1,7 @@
 configuration:
   web_password:
     name: Web password
-    description: Password for the mitmweb web interface (port 8081), at least 8 characters. Required, because the interface shows all captured traffic. An argon2 hash (starting with $argon2) also works.
+    description: Password for the mitmweb web interface, at least 8 characters. Required, because the interface shows all captured traffic. An argon2 hash (starting with $argon2) also works.
   proxy_auth:
     name: Proxy login
     description: 'Optional "username:password" the device must send to use the proxy (iPhone: Wi-Fi → Configure Proxy → Manual → Authentication). Leave empty to allow any device on the LAN.'

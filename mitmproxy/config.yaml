@@ -1,5 +1,5 @@
 name: mitmproxy
-version: "12.3.1"
+version: "12.3.1.1"
 slug: mitmproxy
 description: >-
   HTTPS proxy for inspecting the traffic of your phone or other devices
@@ -17,8 +17,8 @@ map:
   - type: share
     read_only: false
 ports:
-  8080/tcp: 8080
-  8081/tcp: 8081
+  8080/tcp: 8888
+  8081/tcp: 8889
   51820/udp: 51820
 ports_description:
   8080/tcp: HTTP(S) proxy - set this as the Wi-Fi proxy on the device
