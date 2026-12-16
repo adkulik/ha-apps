@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.3.2
+
+- Update to `mitmproxy/mitmproxy:12.3.2`.
+- Upstream changes: https://github.com/mitmproxy/mitmproxy/blob/main/CHANGELOG.md
+
 ## 12.3.1.1
 
 - Default host ports are now 8888 (proxy) and 8889 (web interface), because 8080 is often used by other apps. Existing installs keep their port settings.
