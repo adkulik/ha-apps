@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.64.0
+
+- Update to `ghcr.io/sirkirby/unifi-network-mcp:0.64.0`.
+- Upstream changes: https://github.com/sirkirby/unifi-mcp/releases/tag/network/v0.64.0
+
 ## 0.63.0
 
 - Update to `ghcr.io/sirkirby/unifi-network-mcp:0.63.0`.
